@@ -8,21 +8,30 @@ const LOGIN_PATH = "/__login";
 // Needed before sign-in so "Add to Home Screen" gets the right name and icon.
 const PUBLIC = [/^\/manifest\.webmanifest$/, /^\/assets\/brand\/[^/]+\.png$/, /^\/favicon\.ico$/];
 
-// Accept small slips in the secret's name (spaces, case, dash instead of underscore).
-function findPassword(env) {
-  if (typeof env.SITE_PASSWORD === "string" && env.SITE_PASSWORD) return env.SITE_PASSWORD;
+// Accept small slips in the secret's name (spaces, case, dash instead of underscore),
+// and the case where the Name and Value boxes were swapped.
+const norm = (s) =>
+  s
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+
+function lookup(env) {
+  if (typeof env.SITE_PASSWORD === "string" && env.SITE_PASSWORD)
+    return { password: env.SITE_PASSWORD, how: "exact" };
   for (const [k, v] of Object.entries(env)) {
-    if (typeof v !== "string") continue;
-    if (
-      k
-        .trim()
-        .toUpperCase()
-        .replace(/[\s-]+/g, "_") === "SITE_PASSWORD" &&
-      v
-    )
-      return v;
+    if (typeof v === "string" && v && norm(k) === "SITE_PASSWORD")
+      return { password: v, how: "name" };
   }
-  return "";
+  for (const [k, v] of Object.entries(env)) {
+    if (typeof v === "string" && norm(v) === "SITE_PASSWORD" && k)
+      return { password: k, how: "swapped" };
+  }
+  return { password: "", how: "none" };
+}
+
+function findPassword(env) {
+  return lookup(env).password;
 }
 
 function textVarCount(env) {
