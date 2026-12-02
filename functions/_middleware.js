@@ -34,19 +34,6 @@ function findPassword(env) {
   return lookup(env).password;
 }
 
-function textVarCount(env) {
-  const known = /^(NODE_VERSION|CF_PAGES[A-Z_]*|SITE_PASSWORD)$/;
-  const strings = Object.entries(env).filter(([, v]) => typeof v === "string");
-  const seen = strings.filter(([k]) => known.test(k)).map(([k]) => k);
-  const other = strings
-    .filter(([k]) => !known.test(k))
-    .map(
-      ([k]) =>
-        `${k.length} chars${/^[A-Z0-9_]+$/.test(k) ? ", caps" : ""}${/\s/.test(k) ? ", has spaces" : ""}`
-    );
-  return `${strings.length}; known: ${seen.join(", ") || "none"}; other names: ${other.join(" | ") || "none"}`;
-}
-
 async function token(password) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -116,7 +103,7 @@ export async function onRequest(context) {
 
   if (!password) {
     return new Response(
-      `Site locked: set the SITE_PASSWORD secret in Cloudflare Pages settings, then redeploy. (Variables visible: ${textVarCount(env)})`,
+      "Site locked: set the SITE_PASSWORD secret in Cloudflare Pages settings, then redeploy.",
       {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
