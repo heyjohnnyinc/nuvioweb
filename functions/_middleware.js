@@ -8,6 +8,27 @@ const LOGIN_PATH = "/__login";
 // Needed before sign-in so "Add to Home Screen" gets the right name and icon.
 const PUBLIC = [/^\/manifest\.webmanifest$/, /^\/assets\/brand\/[^/]+\.png$/, /^\/favicon\.ico$/];
 
+// Accept small slips in the secret's name (spaces, case, dash instead of underscore).
+function findPassword(env) {
+  if (typeof env.SITE_PASSWORD === "string" && env.SITE_PASSWORD) return env.SITE_PASSWORD;
+  for (const [k, v] of Object.entries(env)) {
+    if (typeof v !== "string") continue;
+    if (
+      k
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "_") === "SITE_PASSWORD" &&
+      v
+    )
+      return v;
+  }
+  return "";
+}
+
+function textVarCount(env) {
+  return Object.values(env).filter((v) => typeof v === "string").length;
+}
+
 async function token(password) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -73,11 +94,11 @@ function page(message, next, status = 200) {
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
-  const password = env.SITE_PASSWORD;
+  const password = findPassword(env);
 
   if (!password) {
     return new Response(
-      "Site locked: set the SITE_PASSWORD secret in Cloudflare Pages settings, then redeploy.",
+      `Site locked: set the SITE_PASSWORD secret in Cloudflare Pages settings, then redeploy. (Variables visible: ${textVarCount(env)})`,
       {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
