@@ -6,12 +6,7 @@ const COOKIE = "nuvio_gate";
 const MAX_AGE = 60 * 60 * 24 * 365; // stay signed in for a year
 const LOGIN_PATH = "/__login";
 // Needed before sign-in so "Add to Home Screen" gets the right name and icon.
-const PUBLIC = [
-  /^\/__diag(\.html)?$/, // TEMPORARY diagnostics
-  /^\/manifest\.webmanifest$/,
-  /^\/assets\/brand\/[^/]+\.png$/,
-  /^\/favicon\.ico$/
-];
+const PUBLIC = [/^\/manifest\.webmanifest$/, /^\/assets\/brand\/[^/]+\.png$/, /^\/favicon\.ico$/];
 
 // Accept small slips in the secret's name (spaces, case, dash instead of underscore),
 // and the case where the Name and Value boxes were swapped.
