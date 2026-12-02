@@ -35,7 +35,16 @@ function findPassword(env) {
 }
 
 function textVarCount(env) {
-  return Object.values(env).filter((v) => typeof v === "string").length;
+  const known = /^(NODE_VERSION|CF_PAGES[A-Z_]*|SITE_PASSWORD)$/;
+  const strings = Object.entries(env).filter(([, v]) => typeof v === "string");
+  const seen = strings.filter(([k]) => known.test(k)).map(([k]) => k);
+  const other = strings
+    .filter(([k]) => !known.test(k))
+    .map(
+      ([k]) =>
+        `${k.length} chars${/^[A-Z0-9_]+$/.test(k) ? ", caps" : ""}${/\s/.test(k) ? ", has spaces" : ""}`
+    );
+  return `${strings.length}; known: ${seen.join(", ") || "none"}; other names: ${other.join(" | ") || "none"}`;
 }
 
 async function token(password) {
