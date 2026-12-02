@@ -28,4 +28,21 @@ base.set("PROBE_MODE", "off");
 writeFileSync("local.properties", [...base].map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
 execSync("npm run build", { stdio: "inherit" });
 rmSync("dist/assets/libs/ffprobe/ffmpeg-core.wasm", { force: true });
+// TEMPORARY: public diagnostics page to test the account server from this origin.
+{
+  const url = base.get("NUVIO_SUPABASE_URL") || "";
+  const fb = base.get("NUVIO_SUPABASE_FALLBACK_URL") || "";
+  const key = base.get("NUVIO_SUPABASE_ANON_KEY") || "";
+  const html = `<!doctype html><meta name="viewport" content="width=device-width"><title>diag</title>
+<pre id="o">running...</pre><script>
+const cfg=${JSON.stringify({ url, fb, hasKey: !!key })};const key=${JSON.stringify(key)};
+const out=[];const log=(s)=>{out.push(s);document.getElementById("o").textContent=out.join("\\n");};
+log("config: "+JSON.stringify(cfg));
+async function t(base){if(!base)return;
+ try{const r=await fetch(base+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({email:"diag-test@example.invalid",password:"not-a-real-password"})});
+  const txt=(await r.text()).slice(0,200);log(base+" -> HTTP "+r.status+" "+txt);}catch(e){log(base+" -> FAILED: "+e);}}
+(async()=>{await t(cfg.url);await t(cfg.fb);log("done");})();
+</script>`;
+  writeFileSync("dist/__diag.html", html);
+}
 console.log("Pages build ready: hosted Nuvio backend, PROBE_MODE=off, ffprobe WASM removed.");
