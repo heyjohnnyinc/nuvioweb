@@ -25,7 +25,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "serve": "node ./scripts/serve.mjs"
+    "serve": "node ./scripts/serve.mjs",
+    "build:pages": "node ./scripts/build-pages.mjs"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
